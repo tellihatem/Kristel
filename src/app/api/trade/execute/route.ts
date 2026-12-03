@@ -26,6 +26,10 @@ export async function POST(req: NextRequest) {
 
       if (!currentUser) throw new Error('User not found');
 
+      // XP per trade comes from the admin settings (SystemConfig), default 10.
+      const config = await tx.systemConfig.findUnique({ where: { id: 'config' } });
+      const xpGain = config?.xpPerTrade ?? 10;
+
       if (type === 'BUY') {
         if (Number(currentUser.virtualBalance) < totalCost) {
           throw new Error('Insufficient balance');
@@ -36,7 +40,7 @@ export async function POST(req: NextRequest) {
           where: { id: user.id },
           data: {
             virtualBalance: { decrement: totalCost },
-            xp: { increment: 10 }, // Basic XP gain per trade
+            xp: { increment: xpGain },
           },
         });
       } else if (type === 'SELL') {
@@ -46,11 +50,19 @@ export async function POST(req: NextRequest) {
           where: { id: user.id },
           data: {
             virtualBalance: { increment: totalCost },
-            xp: { increment: 10 },
+            xp: { increment: xpGain },
           },
         });
       } else {
         throw new Error('Invalid trade type');
+      }
+
+      // One level per 1,000 XP (what the navbar and profile progress bars show).
+      // Levels never go down when XP is spent in the XP exchange.
+      const newXp = currentUser.xp + xpGain;
+      const earnedLevel = Math.floor(newXp / 1000) + 1;
+      if (earnedLevel > currentUser.level) {
+        await tx.user.update({ where: { id: user.id }, data: { level: earnedLevel } });
       }
 
       const trade = await tx.trade.create({

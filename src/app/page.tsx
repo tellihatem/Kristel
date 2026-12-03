@@ -1,3 +1,4 @@
+import { formatUsd } from '@/lib/utils';
 import { TrendingUp, Users, Award, Clock } from 'lucide-react';
 import { getServerSession } from '@/lib/session';
 import { redirect } from 'next/navigation';
@@ -18,7 +19,7 @@ export default async function Home() {
   });
 
   const stats = [
-    { label: 'Total Balance', value: `$${Number(user.virtualBalance).toLocaleString()}`, icon: TrendingUp, color: 'text-green-500' },
+    { label: 'Total Balance', value: `$${formatUsd(user.virtualBalance)}`, icon: TrendingUp, color: 'text-green-500' },
     { label: 'Total XP', value: user.xp.toLocaleString(), icon: Award, color: 'text-blue-500' },
     { label: 'Level', value: user.level.toString(), icon: Users, color: 'text-purple-500' },
     { label: 'Active Trades', value: '0', icon: Clock, color: 'text-orange-500' }, // Placeholder for active trades logic

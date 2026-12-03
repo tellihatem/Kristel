@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { Trophy, Medal, User as UserIcon, Loader2 } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import { cn, formatUsd } from '@/lib/utils';
 
 interface LeaderboardUser {
   id: string;
@@ -107,7 +107,7 @@ export default function LeaderboardPage() {
                       <span className="text-gray-300 font-medium">{user.xp.toLocaleString()}</span>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-right text-green-500 font-bold">
-                      ${Number(user.virtualBalance).toLocaleString()}
+                      ${formatUsd(user.virtualBalance)}
                     </td>
                   </tr>
                 );

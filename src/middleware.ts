@@ -1,7 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
-import jwt from 'jsonwebtoken';
+import { jwtVerify } from 'jose';
 
-const JWT_SECRET = process.env.JWT_SECRET || 'fallback_secret';
+// Middleware runs on the Edge runtime, where jsonwebtoken (Node crypto) can't
+// verify tokens; jose can. The tokens are HS256, signed by jsonwebtoken.
+const JWT_SECRET = new TextEncoder().encode(process.env.JWT_SECRET || 'fallback_secret');
 
 export async function middleware(request: NextRequest) {
   const token = request.cookies.get('auth_token')?.value;
@@ -23,7 +25,7 @@ export async function middleware(request: NextRequest) {
 
   if (token) {
     try {
-      jwt.verify(token, JWT_SECRET);
+      await jwtVerify(token, JWT_SECRET, { algorithms: ['HS256'] });
       return NextResponse.next();
     } catch (error) {
       return NextResponse.redirect(new URL('/login', request.url));

@@ -2,7 +2,7 @@ import { getServerSession } from '@/lib/session';
 import { redirect } from 'next/navigation';
 import prisma from '@/lib/prisma';
 import { User, TrendingUp, BarChart3, Clock, Award, Wallet } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import { cn, formatUsd } from '@/lib/utils';
 
 export default async function ProfilePage() {
   const user = await getServerSession();
@@ -27,7 +27,7 @@ export default async function ProfilePage() {
     { label: 'Total Trades', value: totalTrades, icon: BarChart3, color: 'text-blue-500' },
     { label: 'Buy Orders', value: buyTrades.length, icon: TrendingUp, color: 'text-green-500' },
     { label: 'Sell Orders', value: sellTrades.length, icon: TrendingUp, color: 'text-red-500' },
-    { label: 'Trading Volume', value: `$${totalVolume.toLocaleString()}`, icon: Wallet, color: 'text-purple-500' },
+    { label: 'Trading Volume', value: `$${formatUsd(totalVolume)}`, icon: Wallet, color: 'text-purple-500' },
   ];
 
   return (
@@ -110,7 +110,7 @@ export default async function ProfilePage() {
             <div className="space-y-4">
               <div className="flex justify-between items-center">
                 <span className="text-gray-400">Current Balance</span>
-                <span className="font-bold text-green-500">${Number(user.virtualBalance).toLocaleString()}</span>
+                <span className="font-bold text-green-500">${formatUsd(user.virtualBalance)}</span>
               </div>
               <div className="flex justify-between items-center">
                 <span className="text-gray-400">XP Progress</span>

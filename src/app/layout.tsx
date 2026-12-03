@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { Navbar } from "@/components/layout/Navbar";
-import { Sidebar } from "@/components/layout/Sidebar";
+import { MobileNav, Sidebar } from "@/components/layout/Sidebar";
 
 export const metadata: Metadata = {
   title: "Trade Virtual",
@@ -18,9 +18,10 @@ export default function RootLayout({
       <body className="antialiased bg-black text-white">
         <Navbar />
         <Sidebar />
-        <div className="p-4 sm:ml-64 pt-20">
+        <div className="p-4 sm:ml-64 pt-20 pb-24 sm:pb-4">
           {children}
         </div>
+        <MobileNav />
       </body>
     </html>
   );
